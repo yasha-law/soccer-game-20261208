@@ -1,4 +1,9 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
+// Harbor Lights Cup — entry handoff.
+// This script gathers the finished soccer game and its screenshots, then
+// asks the bundled dossier builder to describe the package for judging.
+// It runs with Node's standard library only and writes everything to the
+// output directory chosen by the environment, or /output by default.
+
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
@@ -21,6 +26,15 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Stop early with a plain message if the package is incomplete, so a
+// half-built folder never reaches the dossier step unnoticed.
+const entryPage = join(here, 'game', 'index.html');
+if (!existsSync(entryPage)) throw new Error('Harbor Lights Cup entry is missing its launch page: game/index.html was not found.');
+const shotFiles = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((name) => !name.startsWith('.'))
+  : [];
+if (shotFiles.length === 0) throw new Error('Harbor Lights Cup entry has no screenshots: screenshots/ holds no image file.');
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
